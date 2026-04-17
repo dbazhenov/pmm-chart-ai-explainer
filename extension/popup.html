@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PMM Chart AI Explainer</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      width: 320px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-size: 13px;
+      background: #1b1f24;
+      color: #d8dee9;
+    }
+
+    .header {
+      padding: 16px;
+      background: #161b22;
+      border-bottom: 1px solid #2e3440;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-icon {
+      font-size: 20px;
+    }
+
+    .header h1 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #eceff4;
+    }
+
+    .header p {
+      font-size: 11px;
+      color: #81a1c1;
+      margin-top: 2px;
+    }
+
+    .body {
+      padding: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #81a1c1;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="password"] {
+      flex: 1;
+      background: #252b34;
+      border: 1px solid #2e3440;
+      border-radius: 6px;
+      color: #eceff4;
+      font-size: 13px;
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="password"]:focus {
+      border-color: #ff9800;
+    }
+
+    input[type="password"]::placeholder {
+      color: #4c566a;
+    }
+
+    button.save {
+      background: #ff9800;
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      transition: background 0.15s;
+      white-space: nowrap;
+    }
+
+    button.save:hover { background: #e68900; }
+    button.save:active { background: #cc7a00; }
+
+    .status {
+      margin-top: 10px;
+      font-size: 12px;
+      min-height: 18px;
+      color: #a3be8c;
+    }
+
+    .status.error { color: #bf616a; }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #2e3440;
+      margin: 16px 0;
+    }
+
+    .info {
+      font-size: 12px;
+      color: #81a1c1;
+      line-height: 1.6;
+    }
+
+    .info strong {
+      color: #d8dee9;
+    }
+
+    .key-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+
+    .key-status.set {
+      background: rgba(163, 190, 140, 0.15);
+      color: #a3be8c;
+    }
+
+    .key-status.unset {
+      background: rgba(191, 97, 106, 0.15);
+      color: #bf616a;
+    }
+
+    .clear-btn {
+      background: none;
+      border: 1px solid #2e3440;
+      border-radius: 4px;
+      color: #81a1c1;
+      cursor: pointer;
+      font-size: 11px;
+      padding: 3px 8px;
+      margin-left: 8px;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .clear-btn:hover {
+      color: #bf616a;
+      border-color: #bf616a;
+    }
+
+    /* ── Debug mode toggle ── */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toggle-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toggle-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #eceff4;
+    }
+
+    .toggle-desc {
+      font-size: 11px;
+      color: #81a1c1;
+      line-height: 1.4;
+    }
+
+    .toggle-switch {
+      position: relative;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .toggle-switch input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-track {
+      display: block;
+      width: 36px;
+      height: 20px;
+      background: #2e3440;
+      border-radius: 10px;
+      border: 1px solid #3b4252;
+      transition: background 0.2s, border-color 0.2s;
+      position: relative;
+    }
+
+    .toggle-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      background: #81a1c1;
+      border-radius: 50%;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .toggle-switch input:checked + .toggle-track {
+      background: rgba(255, 152, 0, 0.25);
+      border-color: #ff9800;
+    }
+
+    .toggle-switch input:checked + .toggle-track .toggle-thumb {
+      transform: translateX(16px);
+      background: #ff9800;
+    }
+
+    .num-input {
+      width: 72px;
+      background: #252b34;
+      border: 1px solid #2e3440;
+      border-radius: 6px;
+      color: #eceff4;
+      font-size: 13px;
+      padding: 6px 8px;
+      outline: none;
+      text-align: right;
+      flex-shrink: 0;
+      transition: border-color 0.15s;
+    }
+
+    .num-input:focus { border-color: #ff9800; }
+
+    /* Green variant for the main enabled toggle */
+    .toggle-switch input:checked + .toggle-track--green {
+      background: rgba(101, 61, 244, 0.2);
+      border-color: #653df4;
+    }
+
+    .toggle-switch input:checked + .toggle-track--green .toggle-thumb {
+      transform: translateX(16px);
+      background: #653df4;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img src="icons/icon48.png" width="28" height="28" alt="PMM" style="flex-shrink:0" />
+    <div>
+      <h1>PMM Chart AI Explainer</h1>
+      <p>Powered by OpenAI GPT-4o Vision</p>
+    </div>
+  </div>
+
+  <div class="body">
+    <!-- Enable / disable plugin -->
+    <div class="toggle-row" style="margin-bottom:16px">
+      <div class="toggle-label">
+        <span class="toggle-title">Plugin enabled</span>
+        <span class="toggle-desc">Show AI buttons on PMM dashboards</span>
+      </div>
+      <label class="toggle-switch" aria-label="Enable plugin">
+        <input type="checkbox" id="pluginEnabled" checked />
+        <span class="toggle-track toggle-track--green">
+          <span class="toggle-thumb"></span>
+        </span>
+      </label>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- Key status indicator -->
+    <div id="keyStatus" class="key-status unset">
+      <span id="keyStatusIcon">✕</span>
+      <span id="keyStatusText">API key not set</span>
+    </div>
+
+    <label for="apiKey">OpenAI API Key</label>
+    <div class="input-row">
+      <input
+        type="password"
+        id="apiKey"
+        placeholder="sk-..."
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button class="save" id="saveBtn">Save</button>
+    </div>
+    <div class="status" id="status"></div>
+
+    <hr class="divider" />
+
+    <!-- Include data toggle -->
+    <div class="toggle-row">
+      <div class="toggle-label">
+        <span class="toggle-title">Include Data Table</span>
+        <span class="toggle-desc">Read Inspect → Data before analysis and add values to prompt</span>
+      </div>
+      <label class="toggle-switch" aria-label="Include data table">
+        <input type="checkbox" id="includeData" />
+        <span class="toggle-track">
+          <span class="toggle-thumb"></span>
+        </span>
+      </label>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- Debug mode toggle -->
+    <div class="toggle-row">
+      <div class="toggle-label">
+        <span class="toggle-title">Debug Mode</span>
+        <span class="toggle-desc">Show prompt &amp; screenshot instead of calling OpenAI</span>
+      </div>
+      <label class="toggle-switch" aria-label="Debug mode">
+        <input type="checkbox" id="debugMode" />
+        <span class="toggle-track">
+          <span class="toggle-thumb"></span>
+        </span>
+      </label>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- Max tokens -->
+    <div class="toggle-row">
+      <div class="toggle-label">
+        <span class="toggle-title">Max tokens</span>
+        <span class="toggle-desc">GPT-4o response limit (more = longer answer, higher cost)</span>
+      </div>
+      <input type="number" id="maxTokens" class="num-input" min="200" max="16000" step="200" value="800" />
+    </div>
+
+    <hr class="divider" />
+
+    <div class="info">
+      <strong>How to use:</strong><br />
+      Navigate to any PMM dashboard. Each chart will have an
+      <strong>AI</strong> button in the header. Click it to get
+      an AI explanation of the chart.
+      <br /><br />
+      Your API key is stored locally in Chrome and never sent anywhere
+      except the OpenAI API.
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

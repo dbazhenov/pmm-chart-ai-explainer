@@ -1,0 +1,26 @@
+# Personal notes and secrets — never commit
+notes
+*.key
+.env
+.env.*
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Editor directories
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# Claude session data
+.claude/
+
+# Build / packaging artifacts
+dist/
+build/
+*.zip
+*.crx
